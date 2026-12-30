@@ -68,6 +68,20 @@ body.train :is(main>h1,main>p,label.file,#st,#go,#key,#key~*){display:none}
 </div>
 </div>
 <button id="theme" type="button" aria-label="Changer de mode clair ou sombre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg></button>
+<script>
+window.onerror=function(m,u,l){var e=document.getElementById('st');if(e)e.textContent='Erreur : '+m+' (ligne '+l+')'};
+(function(){
+ var page=0,$=function(i){return document.getElementById(i)},n=$('next');
+ n.onclick=function(){
+  if(page==3){$('intro').style.display='none';return}
+  page++;var s=$('track').children,d='';
+  $('track').style.transform='translateX(-'+page*100+'%)';
+  for(var i=0;i<4;i++){s[i].inert=i!=page;d+=i==page?'\u25cf':'\u25cb'}
+  $('dots').textContent=d;
+  if(page==3)n.textContent='Commencer';
+ };
+})();
+</script>
 <main>
 <h1>Trouve les accords</h1>
 <p>Importez une chanson : tonalité, accords et positions à la guitare. Elle reste sur votre appareil.</p>
@@ -121,7 +135,7 @@ function easy(c){
  return best;
 }
 const voice=c=>$('full').value==='3'?easy(c):shape(c),STEP=.28;
-const now=()=>$('au').currentTime+ +($('lead').value??.25);
+const now=()=>$('au').currentTime+ +($('lead').value||0);
 function events(a,b){
  const out=[],strum=$('mode').value==='strum';
  seq.forEach((q,i)=>{const end=seq[i+1]?seq[i+1].t:q.t+30;if(end<a||q.t>b)return;
@@ -247,7 +261,7 @@ async function analyse(buf){
  }
  let c=score.indexOf(Math.max(...score));const path=[];
  for(let i=frames.length-1;i>=0;i--){path[i]=frames[i].quiet?-1:c;c=back[i][c]}
- const seq=[];path.forEach((c,i)=>{const t=i?(i*H+W/2-H/2)/SR:0;if(!seq.length||seq.at(-1).c!=c)seq.push({c,t,n:1});else seq.at(-1).n++});
+ const seq=[];path.forEach((c,i)=>{const t=i?(i*H+W/2-H/2)/SR:0;if(!seq.length||seq[seq.length-1].c!=c)seq.push({c,t,n:1});else seq[seq.length-1].n++});
  return{seq:seq.filter(s=>s.c>=0&&s.n>=3).filter((s,i,a)=>!i||a[i-1].c!=s.c),total};
 }
 function findKey(t){
@@ -262,15 +276,4 @@ let key;
 function labels(){
  const k=key,deg=k.m?[[0,1],[3,0],[5,1],[7,1],[8,0],[10,0]]:[[0,0],[2,1],[4,1],[5,0],[7,0],[9,1]];
  $('key').textContent='Tonalité : '+nt(k.r)+(k.m?' mineur':' majeur');
- $('scale').textContent='Accords habituels de cette tonalité : '+deg.map(([d,m])=>name((k.r+d)%12+m*12)).join(', ');
- $('fix').innerHTML=[...Array(24)].map((_,c)=>`<option value="${c}">${name(c)}</option>`).join('');
-}
-let seq=[],cur=-2,run=0,sel=-1;
-function draw(){
- $('seq').innerHTML=seq.map((s,i)=>`<button data-i="${i}">${name(s.c)} <small>${s.t/60|0}:${String(s.t%60|0).padStart(2,'0')}</small></button>`).join('');
-}
-$('f').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- const id=++run;$('res').hidden=true;$('st').textContent='Lecture du fichier…';
- try{
-  const ac=new 
+ $('scale').textContent='Accords habi
